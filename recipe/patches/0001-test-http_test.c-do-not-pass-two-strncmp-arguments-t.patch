@@ -1,0 +1,30 @@
+From ce166095a727ca830dcb02dd4dc0bcb711eeefe0 Mon Sep 17 00:00:00 2001
+From: Vladimir Babin <vovababin@gmail.com>
+Date: Wed, 2 Dec 2026 10:21:31 +0800
+Subject: [PATCH] test/http_test.c: do not pass two strncmp arguments through
+ RESP()
+
+RESP() expands to two arguments, which breaks the build when strncmp
+is a function-like macro, as in glibc 2.25 and older with optimization.
+
+Fixes: 5be87c4438d9 "Preserve HTTP response state across retries"
+Fixes #34131
+
+Assisted-by: Claude:claude-opus-5-5
+---
+ test/http_test.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/test/http_test.c b/test/http_test.c
+index 8877bbf1f3..a75f186991 100644
+--- a/test/http_test.c
++++ b/test/http_test.c
+@@ -789,7 +789,7 @@ static int exchange(OSSL_HTTP_REQ_CTX *rctx, BIO *wbio, BIO *rbio,
+ 
+     sent_len = BIO_get_mem_data(wbio, &sent);
+     for (i = 0; sent_len > 0 && i + strlen(KEEP_ALIVE_HDR) <= (size_t)sent_len; i++)
+-        if (strncmp(sent + i, RESP(KEEP_ALIVE_HDR)) == 0)
++        if (strncmp(sent + i, KEEP_ALIVE_HDR, sizeof(KEEP_ALIVE_HDR) - 1) == 0)
+             found_ka = 1;
+     if (!TEST_int_eq(found_ka, fixture->keep_alive != 0))
+         return 0;
