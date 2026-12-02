@@ -7,6 +7,9 @@ package:
 source:
   url: https://github.com/openssl/openssl/releases/download/openssl-{{ version }}/openssl-{{ version }}.tar.gz
   sha256: 88224ea8adb1e1802465e2c9095decc7ab8b44b55b9bcf734745bfc2acfa4cd2
+  patches:
+    # backport https://github.com/openssl/openssl/pull/34134
+    - patches/0001-test-http_test.c-do-not-pass-two-strncmp-arguments-t.patch
 
 build:
   number: 0
