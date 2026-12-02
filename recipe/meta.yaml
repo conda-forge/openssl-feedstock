@@ -1,4 +1,4 @@
-{% set version = "4.1.0" %}
+{% set version = "4.1.1" %}
 
 package:
   name: openssl_split
@@ -6,7 +6,10 @@ package:
 
 source:
   url: https://github.com/openssl/openssl/releases/download/openssl-{{ version }}/openssl-{{ version }}.tar.gz
-  sha256: 50c17baf54cb008f6ce42d50deb4b28050a1aad711636cabd4b241c7e90cc2fd
+  sha256: cb6a1080edd2f71fd0cf785d57df479fe67998aa166151f407cb50e50db8fc62
+  patches:
+    # backport https://github.com/openssl/openssl/pull/34134
+    - patches/0001-test-http_test.c-do-not-pass-two-strncmp-arguments-t.patch
 
 build:
   number: 0
